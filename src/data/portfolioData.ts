@@ -32,8 +32,7 @@ export const BRAND_ASSETS = {
   logoUrl:
     'https://lh3.googleusercontent.com/aida/ALJJyrAHiCUzVCpL-0prQtSKpwLH3RZuyPn-bd9kPSbKw1gDXxkZfv0N5eD54rtE1A6tL52nR2sAgtRQcX1peqdXwsM8yE0FE7iSkorLBDI_F0149WJhBJIzGiGZQZFr6LlypuyfErcXKE5Mvim0hr-1lEh55e3gy0RCw-ku207qidyAktICTf5fIx9Byak5xWp24Wj4oPuCJXaZScsqB7t1U9Pr6TRmF_wMIgCl9VjN_V8_si3e4p6hxuzba5g',
   portraitUrl:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBOnSGefMBN7ZJyKyCymccHr06Rlh8PTkUfkWnK_c_WzT6bGBOcRjszEEjw5drv_KshS9xeesF1OKpKMsDPRkUnPG1esQCBBumH0KVskLnhqUCfP7VsrflmCDmdxBJw5dn-oUc4pGc4aYTKaigf28h5eEB-ZJGBcntYGbLsCo4NhLWRwHP4ewuERe0LWcTj_q9M4PFDFl6sL6S6fUPPUD0qGH1Iq6rN90xdcatDF2hOVK4hs9CBzHGfP44',
-  email: 'hello@rodims-code.dev',
+    '/IMG_3715.JPG',
 };
 
 export const HERO_METRICS = [
