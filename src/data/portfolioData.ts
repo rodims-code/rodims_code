@@ -55,7 +55,7 @@ export const BRAND_ASSETS = {
 export const HERO_METRICS = [
   { label: 'Projets', value: '4', accent: 'neutral' as const },
   { label: 'Technologies', value: 'Python & JS', accent: 'secondary' as const },
-  { label: 'Délai de réponse', value: TODO.responseTime, accent: 'primary' as const },
+  { label: 'Délai de réponse', value: '48h', accent: 'primary' as const },
 ];
 
 export const STACK_PILLARS = [
