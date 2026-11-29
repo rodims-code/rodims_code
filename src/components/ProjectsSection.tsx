@@ -1,35 +1,24 @@
-import {
-  ARCHIVE_PROJECTS,
-  FEATURED_PROJECTS,
-  ProjectItem,
-  StackFilter,
-} from '../data/portfolioData';
+import { FEATURED_PROJECTS, getProjectContribution, ProjectItem, StackFilter } from '../data/portfolioData';
 import { ResilientImage } from './ResilientImage';
 
 interface ProjectsSectionProps {
   activeFilter: StackFilter;
   onFilterChange: (filter: StackFilter) => void;
   onSelectProject: (project: ProjectItem) => void;
-  onRequestWalkthrough: (project: ProjectItem) => void;
 }
 
 const FILTER_OPTIONS: Array<{ value: StackFilter; label: string }> = [
-  { value: 'all', label: 'All' },
+  { value: 'all', label: 'Tous les projets' },
   { value: 'django', label: 'Python & Django' },
-  { value: 'js', label: 'Full-Stack JS' },
+  { value: 'js', label: 'JavaScript' },
 ];
 
 export function ProjectsSection({
   activeFilter,
   onFilterChange,
   onSelectProject,
-  onRequestWalkthrough,
 }: ProjectsSectionProps) {
-  const visibleFeatured = FEATURED_PROJECTS.filter(
-    (project) => activeFilter === 'all' || project.tags.includes(activeFilter),
-  );
-
-  const visibleArchive = ARCHIVE_PROJECTS.filter(
+  const visibleProjects = FEATURED_PROJECTS.filter(
     (project) => activeFilter === 'all' || project.tags.includes(activeFilter),
   );
 
@@ -41,15 +30,14 @@ export function ProjectsSection({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-            Selected Projects
+            Projets sélectionnés
           </h2>
           <p className="font-body text-body-md text-on-surface-variant max-w-prose">
-            Production builds across SaaS analytics, real-time developer tooling, and headless commerce.
+            Des projets de santé, d’éducation, de paiement et de services numériques à Kinshasa.
           </p>
         </div>
 
-        {/* Interactive Filter Controls */}
-        <div className="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter projects by stack">
+        <div className="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filtrer les projets par stack">
           {FILTER_OPTIONS.map((option) => {
             const isSelected = activeFilter === option.value;
             return (
@@ -71,103 +59,89 @@ export function ProjectsSection({
         </div>
       </div>
 
-      {/* Featured Project Cards Grid */}
-      {visibleFeatured.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-          {visibleFeatured.map((project) => (
-            <article
-              key={project.id}
-              className="bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col justify-between h-full transition-colors duration-state-change hover:border-outline"
-            >
-              <div>
-                <button
-                  type="button"
-                  onClick={() => onSelectProject(project)}
-                  aria-label={`Inspect ${project.title} architecture details`}
-                  className="block w-full text-left cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-secondary"
-                >
-                  <div className="aspect-video w-full bg-surface-container-lowest overflow-hidden border-b border-outline-variant">
-                    <ResilientImage
-                      src={project.imageUrl || ''}
-                      alt={project.imageAlt || project.title}
-                      fallbackLabel={project.title}
-                      fallbackIcon="terminal"
-                      className="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.02]"
-                    />
-                  </div>
-                  <div className="p-gutter-lg flex flex-col gap-gutter-sm">
-                    <header className="flex flex-col gap-gutter-xs">
-                      <span className="font-mono text-mono-sm text-secondary">{project.stackLabel}</span>
-                      <h3 className="font-title text-title-lg text-on-surface group-hover:text-primary transition-colors duration-state-change">
-                        {project.title}
-                      </h3>
-                    </header>
-                    <p className="font-body text-body-md text-on-surface-variant text-pretty">
-                      {project.description}
-                    </p>
-                  </div>
-                </button>
-              </div>
-
-              <footer className="px-gutter-lg py-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
-                <button
-                  type="button"
-                  onClick={() => onRequestWalkthrough(project)}
-                  className="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-gutter-xs whitespace-nowrap cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
-                >
-                  <span>Request Walkthrough</span>
-                  <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
-                    arrow_outward
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectProject(project)}
-                  className="font-mono text-mono-sm text-on-surface-variant hover:text-secondary transition-colors duration-state-change whitespace-nowrap cursor-pointer"
-                >
-                  Case Study
-                </button>
-              </footer>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div className="bg-surface-container border border-outline-variant rounded-md p-gutter-xl text-center">
-          <p className="font-body text-body-md text-on-surface-variant">
-            No featured projects match this filter.
-          </p>
-        </div>
-      )}
-
-      {/* Additional Projects Archive List */}
-      {visibleArchive.length > 0 && (
-        <div className="bg-surface-container-low border border-outline-variant rounded-md divide-y divide-outline-variant">
-          {visibleArchive.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectProject(item)}
-              className="w-full text-left px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-secondary"
-            >
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-title text-title-md text-on-surface group-hover:text-primary transition-colors duration-state-change">
-                  {item.title}
-                </span>
-                <span className="font-body text-body-md text-on-surface-variant">{item.description}</span>
-              </div>
-              <div className="flex items-center gap-gutter-md shrink-0">
-                <span className="font-mono text-mono-sm text-secondary whitespace-nowrap">{item.stackLabel}</span>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+        {visibleProjects.map((project) => (
+          <article
+            key={project.id}
+            className="bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col h-full transition-colors duration-state-change hover:border-outline"
+          >
+            <div className="aspect-video w-full bg-surface-container-lowest overflow-hidden border-b border-outline-variant">
+              <ResilientImage
+                src={project.imageUrl}
+                alt={project.imageAlt}
+                fallbackLabel={project.title}
+                fallbackIcon="terminal"
+                className="w-full h-full object-cover transition-transform duration-surface-enter"
+                width={1200}
+                height={675}
+              />
+            </div>
+            <div className="p-gutter-lg flex flex-1 flex-col gap-gutter-md">
+              <header className="flex flex-col gap-gutter-xs">
                 <span
-                  className="material-symbols-outlined text-title-md text-on-surface-variant group-hover:text-primary transition-colors duration-state-change"
-                  aria-hidden="true"
+                  className={`font-label text-label-md ${
+                    project.status === 'mvp-dev' ? 'text-primary' : 'text-secondary'
+                  }`}
                 >
-                  arrow_outward
+                  {project.statusLabel}
                 </span>
+                <span className="font-mono text-mono-sm text-on-surface-variant">{project.stackLabel}</span>
+                <h3 className="font-title text-title-lg text-on-surface">{project.title}</h3>
+              </header>
+              <p className="font-body text-body-md text-on-surface-variant text-pretty">{project.description}</p>
+              {getProjectContribution(project) && (
+                <p className="font-body text-body-md text-on-surface">
+                  <span className="font-semibold">Contribution : </span>
+                  {getProjectContribution(project)}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-gutter-xs">
+                {project.stackDetails.map((technology) => (
+                  <span
+                    key={technology}
+                    className="px-2.5 py-1 rounded bg-surface-container-high font-mono text-mono-sm text-on-surface"
+                  >
+                    {technology}
+                  </span>
+                ))}
               </div>
-            </button>
-          ))}
-        </div>
-      )}
+              <div className="mt-auto flex flex-wrap items-center gap-gutter-md pt-gutter-md border-t border-outline-variant">
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
+                >
+                  <span>Voir la démo</span>
+                  <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
+                    open_in_new
+                  </span>
+                </a>
+                {project.codeUrl && (
+                  <a
+                    href={project.codeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-label text-label-lg text-secondary hover:underline inline-flex items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded-sm"
+                  >
+                    <span>Code</span>
+                    <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
+                      open_in_new
+                    </span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onSelectProject(project)}
+                  className="ml-auto font-label text-label-md text-on-surface-variant hover:text-primary underline cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
+                >
+                  Étude de projet
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
