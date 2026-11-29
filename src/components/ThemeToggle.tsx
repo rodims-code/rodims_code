@@ -9,7 +9,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
   return (
     <div
       role="group"
-      aria-label="Color theme"
+      aria-label="Thème de couleur"
       className="inline-flex items-center gap-1 p-1 rounded-md bg-surface-container-low border border-outline-variant shrink-0"
     >
       <button
@@ -25,7 +25,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
         <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
           light_mode
         </span>
-        <span>Light</span>
+        <span>Clair</span>
       </button>
       <button
         type="button"
@@ -40,7 +40,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
         <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
           dark_mode
         </span>
-        <span>Dark</span>
+        <span>Sombre</span>
       </button>
     </div>
   );

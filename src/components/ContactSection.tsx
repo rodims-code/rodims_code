@@ -1,21 +1,18 @@
 import { useState } from 'react';
 import { BRAND_ASSETS } from '../data/portfolioData';
 
-interface ContactSectionProps {
-  onBookCall: () => void;
-}
+export function ContactSection() {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
 
-export function ContactSection({ onBookCall }: ContactSectionProps) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyEmail = () => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(BRAND_ASSETS.email).catch(() => {});
+  const handleCopyEmail = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API indisponible');
+      await navigator.clipboard.writeText(BRAND_ASSETS.email);
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 2000);
+    } catch {
+      setCopyState('error');
     }
-    setCopied(true);
-    window.setTimeout(() => {
-      setCopied(false);
-    }, 2000);
   };
 
   return (
@@ -23,10 +20,10 @@ export function ContactSection({ onBookCall }: ContactSectionProps) {
       <div className="bg-surface-container border border-outline-variant rounded-lg p-gutter-xl md:p-section-sm flex flex-col md:flex-row md:items-center justify-between gap-gutter-xl">
         <div className="flex flex-col gap-gutter-sm max-w-xl">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-            Ready to ship your next product?
+            Vous avez un projet à concrétiser ?
           </h2>
           <p className="font-body text-body-lg text-on-surface-variant text-pretty">
-            Reach out for freelance availability, technical architecture reviews, or full-time engineering roles.
+            Écrivez-moi pour discuter de vos besoins et de ma disponibilité pour une mission freelance.
           </p>
         </div>
 
@@ -38,7 +35,7 @@ export function ContactSection({ onBookCall }: ContactSectionProps) {
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               mail
             </span>
-            <span className="font-label text-label-lg">Email RODIMS-CODE</span>
+            <span className="font-label text-label-lg">Me contacter</span>
           </a>
 
           <button
@@ -47,21 +44,17 @@ export function ContactSection({ onBookCall }: ContactSectionProps) {
             className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary whitespace-nowrap cursor-pointer"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              {copied ? 'check' : 'content_copy'}
+              {copyState === 'copied' ? 'check' : 'content_copy'}
             </span>
-            <span className="font-label text-label-lg">{copied ? 'Copied!' : 'Copy Address'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onBookCall}
-            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-transparent text-secondary border border-outline-variant hover:bg-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary whitespace-nowrap cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              calendar_today
+            <span className="font-label text-label-lg">
+              {copyState === 'copied' ? 'Adresse copiée' : 'Copier l’adresse e-mail'}
             </span>
-            <span className="font-label text-label-lg">Send Inquiry</span>
           </button>
+          <p aria-live="polite" className="w-full font-label text-label-md text-on-surface-variant">
+            {copyState === 'error'
+              ? 'La copie a échoué. Vérifiez les permissions du navigateur ou copiez l’adresse affichée.'
+              : BRAND_ASSETS.email}
+          </p>
         </div>
       </div>
     </section>

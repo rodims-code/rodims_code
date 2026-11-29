@@ -1,21 +1,35 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# RODIMS-CODE Portfolio
 
-# Run and deploy your AI Studio app
+A Vite and React portfolio for Dieuveil RODIM'S (RODIMS-CODE), a full-stack developer based in Kinshasa, DRC. It presents four verified projects, services, technical skills, and direct email and social links.
 
-This contains everything you need to run your app locally.
+## Requirements
 
-View your app in AI Studio: https://ai.studio/apps/18d40d58-c7fb-4d43-aa33-86a15a99b29b
+- Node.js 22 or later
+- npm
 
-## Run Locally
+## Local development
 
-**Prerequisites:**  Node.js
+```sh
+npm ci
+npm run dev
+```
 
+The development server is available at `http://localhost:3000`.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
-"# rodims_code" 
+## Checks and production build
+
+```sh
+npm run lint
+npm run build
+npm run preview
+```
+
+The static production site is written to `dist/`. No application secrets or backend service are required.
+
+## Deployment
+
+See [DEPLOY.md](./DEPLOY.md) for the Docker and VPS instructions.
+
+## Content and assets
+
+Project details and shared portfolio data live in `src/data/portfolioData.ts`. The site currently uses French copy (`SITE_LOCALE`); additional translations can be added there and in the UI when needed. Project screenshots and the final public domain still need to be supplied before launch.

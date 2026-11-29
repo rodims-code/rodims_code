@@ -1,10 +1,5 @@
-import { FormEvent, ReactNode, useEffect, useState } from 'react';
-import {
-  BRAND_ASSETS,
-  EngineeringNote,
-  ProjectItem,
-  RESUME_SUMMARY,
-} from '../data/portfolioData';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { BRAND_ASSETS, getProjectContribution, ProjectItem, RESUME_SUMMARY } from '../data/portfolioData';
 import { ResilientImage } from './ResilientImage';
 
 interface ModalShellProps {
@@ -15,27 +10,72 @@ interface ModalShellProps {
 }
 
 function ModalShell({ title, subtitle, onClose, children }: ModalShellProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const dialog = dialogRef.current;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusableElements = () =>
+      Array.from(dialog?.querySelectorAll<HTMLElement>(focusableSelector) ?? []).filter(
+        (element) => element.getClientRects().length > 0,
+      );
+    const initialFocus = dialog?.querySelector<HTMLElement>('[data-modal-initial-focus]');
+    (initialFocus ?? focusableElements()[0] ?? dialog)?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusable = focusableElements();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, []);
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-black/70 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-      onClick={onClose}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="w-full max-w-2xl max-h-[88vh] overflow-y-auto bg-surface-container border border-outline-variant rounded-lg shadow-2xl flex flex-col"
-        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
       >
         <div className="sticky top-0 z-10 bg-surface-container border-b border-outline-variant px-gutter-lg py-gutter-md flex items-start justify-between gap-gutter-md">
           <div className="flex flex-col gap-1">
@@ -47,7 +87,8 @@ function ModalShell({ title, subtitle, onClose, children }: ModalShellProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            data-modal-initial-focus
+            aria-label="Fermer la fenêtre"
             className="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container-high transition-colors duration-state-change shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -62,376 +103,145 @@ function ModalShell({ title, subtitle, onClose, children }: ModalShellProps) {
   );
 }
 
-export function ProjectDetailModal({
-  project,
-  onClose,
-  onRequestWalkthrough,
-}: {
-  project: ProjectItem;
-  onClose: () => void;
-  onRequestWalkthrough: (project: ProjectItem) => void;
-}) {
+export function ProjectDetailModal({ project, onClose }: { project: ProjectItem; onClose: () => void }) {
+  const contribution = getProjectContribution(project);
+
   return (
-    <ModalShell title={project.title} subtitle={`${project.role} · ${project.timeline}`} onClose={onClose}>
-      {project.imageUrl && (
-        <div className="aspect-video w-full rounded-md overflow-hidden border border-outline-variant bg-surface-container-lowest">
-          <ResilientImage
-            src={project.imageUrl}
-            alt={project.imageAlt || project.title}
-            fallbackLabel={project.title}
-            className="w-full h-full object-cover"
-          />
+    <ModalShell title={project.title} subtitle={`${project.statusLabel} · ${project.stackLabel}`} onClose={onClose}>
+      <div className="aspect-video w-full rounded-md overflow-hidden border border-outline-variant bg-surface-container-lowest">
+        <ResilientImage
+          src={project.imageUrl}
+          alt={project.imageAlt}
+          fallbackLabel={project.title}
+          width={1200}
+          height={675}
+          className="w-full h-full object-cover"
+        />
+      </div>
+
+      <div className="flex flex-col gap-gutter-xs">
+        <h3 className="font-title text-title-md text-on-surface">Problème traité</h3>
+        <p className="font-body text-body-md text-on-surface-variant text-pretty">{project.problem}</p>
+      </div>
+
+      {contribution && (
+        <div className="flex flex-col gap-gutter-xs">
+          <h3 className="font-title text-title-md text-on-surface">Ma contribution</h3>
+          <p className="font-body text-body-md text-on-surface-variant text-pretty">{contribution}</p>
         </div>
       )}
 
-      <p className="font-body text-body-lg text-on-surface-variant text-pretty">{project.description}</p>
+      {project.id === 'nexpay' && (
+        <p className="rounded-md border border-outline-variant bg-surface-container-low p-gutter-md font-body text-body-md text-on-surface">
+          Le MVP est en développement. Aucun transfert réel n’est annoncé comme opérationnel.
+        </p>
+      )}
 
-      <dl className="grid grid-cols-3 gap-gutter-md p-gutter-md rounded-md bg-surface-container-low border border-outline-variant">
-        {project.metrics.map((m) => (
-          <div key={m.label} className="flex flex-col gap-1">
-            <dt className="font-label text-label-md text-on-surface-variant">{m.label}</dt>
-            <dd className="font-headline text-title-lg text-on-surface tabular-nums">{m.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="flex flex-col gap-gutter-sm">
-        <h3 className="font-title text-title-md text-on-surface">Architecture Highlights</h3>
-        <ul className="flex flex-col gap-gutter-sm">
-          {project.architectureHighlights.map((item) => (
-            <li key={item} className="flex items-start gap-gutter-sm font-body text-body-md text-on-surface-variant">
-              <span className="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5" aria-hidden="true">
-                check
-              </span>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="flex flex-wrap gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
-        {project.stackDetails.map((tech) => (
+      <div className="flex flex-wrap gap-gutter-xs">
+        {project.stackDetails.map((technology) => (
           <span
-            key={tech}
+            key={technology}
             className="px-2.5 py-1 rounded bg-surface-container-high font-mono text-mono-sm text-on-surface"
           >
-            {tech}
+            {technology}
           </span>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-gutter-md py-2.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer"
+      <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+        <a
+          href={project.demoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-label text-label-lg text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
         >
-          Close
-        </button>
-        <button
-          type="button"
-          onClick={() => onRequestWalkthrough(project)}
-          className="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg cursor-pointer"
-        >
-          <span>Request Live Walkthrough</span>
-          <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
-            arrow_outward
-          </span>
-        </button>
-      </div>
-    </ModalShell>
-  );
-}
-
-export function NoteReaderModal({
-  note,
-  onClose,
-  onDiscuss,
-}: {
-  note: EngineeringNote;
-  onClose: () => void;
-  onDiscuss: (topic: string) => void;
-}) {
-  return (
-    <ModalShell title={note.title} subtitle={`${note.meta} · ${note.publishedDate}`} onClose={onClose}>
-      <p className="font-body text-body-lg text-on-surface text-pretty">{note.summary}</p>
-
-      <div className="flex flex-col gap-gutter-lg">
-        {note.sections.map((section) => (
-          <section key={section.heading} className="flex flex-col gap-gutter-sm">
-            <h3 className="font-title text-title-lg text-on-surface">{section.heading}</h3>
-            {section.body.map((paragraph) => (
-              <p key={paragraph} className="font-body text-body-md text-on-surface-variant text-pretty">
-                {paragraph}
-              </p>
-            ))}
-            {section.code && (
-              <pre className="p-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant overflow-x-auto font-mono text-mono-sm text-secondary leading-relaxed">
-                <code>{section.code}</code>
-              </pre>
-            )}
-          </section>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-outline-variant">
-        <span className="font-mono text-mono-sm text-on-surface-variant">Written by RODIMS-CODE</span>
-        <div className="flex items-center gap-gutter-sm">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-gutter-md py-2 rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer"
+          Ouvrir la démo
+        </a>
+        {project.codeUrl && (
+          <a
+            href={project.codeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-label text-label-lg text-secondary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded-sm"
           >
-            Close
-          </button>
-          <button
-            type="button"
-            onClick={() => onDiscuss(note.title)}
-            className="px-gutter-md py-2 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg cursor-pointer"
-          >
-            Discuss Architecture
-          </button>
-        </div>
+            Voir le code
+          </a>
+        )}
       </div>
     </ModalShell>
   );
 }
 
-export function DiscoveryCallModal({
-  initialSubject,
-  onClose,
-}: {
-  initialSubject?: string;
-  onClose: () => void;
-}) {
-  const [engagementType, setEngagementType] = useState<'freelance' | 'fulltime' | 'walkthrough'>(
-    initialSubject ? 'walkthrough' : 'freelance',
-  );
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [notes, setNotes] = useState(
-    initialSubject ? `I'd like to schedule a walkthrough / technical discussion regarding ${initialSubject}.` : '',
-  );
-  const [submitted, setSubmitted] = useState(false);
+export function ResumeModal({ onClose }: { onClose: () => void }) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
-    setSubmitted(true);
-  };
-
-  return (
-    <ModalShell
-      title="Book a Discovery Call"
-      subtitle="Response time < 24h · Python, Django & Modern JS"
-      onClose={onClose}
-    >
-      {submitted ? (
-        <div className="flex flex-col gap-gutter-md py-gutter-md">
-          <div className="p-gutter-lg rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
-            <div className="flex items-center gap-gutter-sm text-secondary">
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                check_circle
-              </span>
-              <h3 className="font-title text-title-lg text-on-surface">Inquiry Prepared</h3>
-            </div>
-            <p className="font-body text-body-md text-on-surface-variant">
-              Thank you, <strong className="text-on-surface">{name}</strong>. Your inquiry has been logged for{' '}
-              <span className="font-mono text-secondary">{email}</span>. You can also launch your email client
-              directly with the pre-filled brief below.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-gutter-sm">
-            <a
-              href={`mailto:${BRAND_ASSETS.email}?subject=${encodeURIComponent(
-                `[${engagementType.toUpperCase()}] Discovery Call — ${name}`,
-              )}&body=${encodeURIComponent(notes)}`}
-              className="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg"
-            >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                mail
-              </span>
-              <span>Open in Email Client</span>
-            </a>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-gutter-md py-2.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer"
-            >
-              Done
-            </button>
-          </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-md text-on-surface-variant">Engagement Focus</span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
-              {[
-                { id: 'freelance' as const, label: 'Freelance Build' },
-                { id: 'fulltime' as const, label: 'Full-Time Role' },
-                { id: 'walkthrough' as const, label: 'Walkthrough' },
-              ].map((opt) => {
-                const active = engagementType === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setEngagementType(opt.id)}
-                    className={`px-gutter-md py-2 rounded font-label text-label-md transition-colors duration-state-change cursor-pointer border ${
-                      active
-                        ? 'bg-primary-container border-primary-container text-on-primary-container'
-                        : 'bg-surface-container-low border-outline-variant text-on-surface hover:bg-surface-container-high'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-on-surface-variant">Your Name</span>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Alex Morgan"
-                className="px-3 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:outline-none focus:border-secondary"
-              />
-            </label>
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-on-surface-variant">Work Email</span>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="alex@company.com"
-                className="px-3 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:outline-none focus:border-secondary"
-              />
-            </label>
-          </div>
-
-          <label className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-md text-on-surface-variant">Project Scope or Role Details</span>
-            <textarea
-              rows={4}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Tell me about your stack (Django, React, Next.js, Svelte, TanStack Start), timeline, and goals..."
-              className="px-3 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:outline-none focus:border-secondary"
-            />
-          </label>
-
-          <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-            <span className="font-mono text-mono-sm text-on-surface-variant">{BRAND_ASSETS.email}</span>
-            <div className="flex items-center gap-gutter-sm">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-gutter-md py-2.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-gutter-lg py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg cursor-pointer"
-              >
-                Submit Inquiry
-              </button>
-            </div>
-          </div>
-        </form>
-      )}
-    </ModalShell>
-  );
-}
-
-export function ResumeModal({
-  onClose,
-  onBookCall,
-}: {
-  onClose: () => void;
-  onBookCall: () => void;
-}) {
-  const [copiedSummary, setCopiedSummary] = useState(false);
-
-  const handleCopySummary = () => {
+  const handleCopySummary = async () => {
     const plainText = [
-      `RODIMS-CODE — ${RESUME_SUMMARY.headline}`,
+      `${BRAND_ASSETS.name} — ${RESUME_SUMMARY.headline}`,
       RESUME_SUMMARY.availability,
       RESUME_SUMMARY.location,
       '',
       ...RESUME_SUMMARY.experience.map(
-        (exp) => `${exp.period} | ${exp.role} @ ${exp.company}\n${exp.highlights}`,
+        (item) => `${item.role} — ${item.organization}\n${item.details}`,
       ),
       '',
-      `Contact: ${BRAND_ASSETS.email}`,
+      `Contact : ${BRAND_ASSETS.email}`,
     ].join('\n');
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(plainText).catch(() => {});
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API indisponible');
+      await navigator.clipboard.writeText(plainText);
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 2000);
+    } catch {
+      setCopyState('error');
     }
-    setCopiedSummary(true);
-    window.setTimeout(() => setCopiedSummary(false), 2000);
   };
 
   return (
-    <ModalShell
-      title="RODIMS-CODE · Engineering Resume"
-      subtitle={`${RESUME_SUMMARY.headline} · ${RESUME_SUMMARY.location}`}
-      onClose={onClose}
-    >
-      <div className="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
-        <span className="font-body text-body-md text-on-surface">{RESUME_SUMMARY.availability}</span>
-        <span className="font-mono text-mono-sm text-secondary whitespace-nowrap">Python · Django · JS/TS</span>
-      </div>
-
+    <ModalShell title="Parcours" subtitle={`${RESUME_SUMMARY.headline} · ${RESUME_SUMMARY.location}`} onClose={onClose}>
+      <p className="font-body text-body-md text-on-surface-variant">{RESUME_SUMMARY.availability}</p>
       <div className="flex flex-col gap-gutter-md">
-        <h3 className="font-title text-title-md text-on-surface">Experience Timeline</h3>
+        <h3 className="font-title text-title-md text-on-surface">Études et expérience</h3>
         <div className="divide-y divide-outline-variant border border-outline-variant rounded-md bg-surface-container-low">
           {RESUME_SUMMARY.experience.map((item) => (
-            <div key={item.period} className="p-gutter-md flex flex-col gap-1">
-              <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-                <span className="font-title text-title-md text-on-surface">{item.role}</span>
-                <span className="font-mono text-mono-sm text-primary tabular-nums">{item.period}</span>
-              </div>
-              <span className="font-mono text-mono-sm text-secondary">{item.company}</span>
-              <p className="font-body text-body-md text-on-surface-variant pt-1">{item.highlights}</p>
+            <div key={item.id} className="p-gutter-md flex flex-col gap-1">
+              <span className="font-title text-title-md text-on-surface">{item.role}</span>
+              <span className="font-mono text-mono-sm text-secondary">{item.organization}</span>
+              <p className="font-body text-body-md text-on-surface-variant pt-1">{item.details}</p>
             </div>
           ))}
         </div>
       </div>
-
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-        <button
-          type="button"
-          onClick={handleCopySummary}
-          className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-            {copiedSummary ? 'check' : 'content_copy'}
-          </span>
-          <span>{copiedSummary ? 'Copied Resume Summary' : 'Copy Summary'}</span>
-        </button>
-
+        <div>
+          <button
+            type="button"
+            onClick={handleCopySummary}
+            className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              {copyState === 'copied' ? 'check' : 'content_copy'}
+            </span>
+            <span>{copyState === 'copied' ? 'Résumé copié' : 'Copier le résumé'}</span>
+          </button>
+          <p aria-live="polite" className="mt-1 font-label text-label-md text-on-surface-variant">
+            {copyState === 'error' ? 'La copie a échoué. Vérifiez les permissions du navigateur.' : ''}
+          </p>
+        </div>
         <div className="flex items-center gap-gutter-sm">
           <a
-            href={`mailto:${BRAND_ASSETS.email}?subject=${encodeURIComponent('Full Resume PDF Request — Senior Full-Stack Role')}`}
-            className="px-gutter-md py-2.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-secondary hover:bg-surface-container-high transition-colors duration-state-change"
+            href={`mailto:${BRAND_ASSETS.email}`}
+            className="px-gutter-md py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg"
           >
-            Request PDF via Email
+            Me contacter
           </a>
           <button
             type="button"
-            onClick={onBookCall}
-            className="px-gutter-lg py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg cursor-pointer"
+            onClick={onClose}
+            className="px-gutter-md py-2.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer"
           >
-            Schedule Intro Call
+            Fermer
           </button>
         </div>
       </div>
