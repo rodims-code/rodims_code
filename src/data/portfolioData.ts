@@ -94,7 +94,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     description:
       'Plateforme de santé qui facilite le suivi des patients et l’accès à leur dossier médical.',
     role: 'CTO dans une équipe projet.',
-    imageUrl: '/projects/medilink.png',
+    imageUrl: '/projects/MediLink.png',
     imageAlt: 'Capture du projet MediLink à fournir.',
     demoUrl: 'https://medi-link-self.vercel.app/',
     stackDetails: ['Django', 'Django REST Framework', 'Next.js'],
@@ -110,7 +110,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     description:
       'Application web moderne destinée aux étudiants de l’Institut Supérieur des Technologies Appliquées.',
     role: 'Créateur et développeur full-stack.',
-    imageUrl: '/projects/myista.png',
+    imageUrl: '/projects/MyISTA.png',
     imageAlt: 'Capture du projet MyISTA à fournir.',
     demoUrl: 'https://my-ista-seven.vercel.app/',
     codeUrl: 'https://github.com/rodims-code/MyISTA',
@@ -128,7 +128,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     description:
       'MVP en développement. Le produit vise à faciliter les transferts transfrontaliers ; aucun transfert réel n’est annoncé comme opérationnel.',
     role: TODO.nexpayRole,
-    imageUrl: '/projects/nexpay.png',
+    imageUrl: '/projects/NexPay.png',
     imageAlt: 'Capture du projet NexPay à fournir.',
     demoUrl: 'https://nexpay-production.up.railway.app/',
     codeUrl: 'https://github.com/rodims-code/nexpay',
@@ -147,7 +147,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
       'Site vitrine et dashboard interne pour les sites KIMIALA et SHELL. Services : bureautique, internet Wi-Fi (MikroTik), énergie solaire et formation.',
     role: TODO.cyberCedestRole,
     contribution: 'Projet réalisé pour Cyber Cedest.',
-    imageUrl: '/projects/cyber-cedest.png',
+    imageUrl: '/projects/Cyber Cedest.png',
     imageAlt: 'Capture publique du projet Cyber Cedest à fournir, sans données internes.',
     demoUrl: 'https://cyber-cedest.vercel.app/',
     codeUrl: 'https://github.com/rodims-code/Cyber_Cedest',
