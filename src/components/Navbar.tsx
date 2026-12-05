@@ -5,6 +5,7 @@ const NAV_LINKS = [
   { href: '#projects', label: 'Projets' },
   { href: '#stack', label: 'Compétences' },
   { href: '#services', label: 'Services' },
+  { href: '#establishment-projects', label: 'Réalisations locales' },
 ];
 
 export function Navbar() {

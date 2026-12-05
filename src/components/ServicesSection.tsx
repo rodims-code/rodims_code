@@ -1,4 +1,5 @@
 import { BRAND_ASSETS } from '../data/portfolioData';
+import { WhatsAppButton } from './WhatsAppButton';
 
 interface ServicesSectionProps {
   onRequestResume: () => void;
@@ -26,6 +27,18 @@ const SERVICES = [
       'Conception de plateformes et dashboards, notamment autour de la santé, des services et de produits de paiement en développement.',
     icon: 'dashboard',
   },
+  {
+    kicker: 'ÉTABLISSEMENTS LOCAUX',
+    title: 'Création de sites web pour établissements locaux',
+    description: 'Un site sur mesure, pensé pour les restaurants, hôtels, salons et commerces de proximité présents sur Google Maps.',
+    icon: 'storefront',
+    inclus: [
+      'Adapté mobile et fiche Google Maps intégrée',
+      'Boutons Appeler / WhatsApp, menu ou liste de services',
+      'Photos, nom de domaine, hébergement et maintenance',
+    ],
+    publicVise: 'Restaurants, hôtels, salons et commerces de proximité.',
+  },
 ];
 
 export function ServicesSection({ onRequestResume }: ServicesSectionProps) {
@@ -42,7 +55,7 @@ export function ServicesSection({ onRequestResume }: ServicesSectionProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
           {SERVICES.map((service) => (
             <article
               key={service.kicker}
@@ -55,6 +68,19 @@ export function ServicesSection({ onRequestResume }: ServicesSectionProps) {
                 <span className="font-mono text-mono-sm text-secondary">{service.kicker}</span>
                 <h3 className="font-title text-title-lg text-on-surface">{service.title}</h3>
                 <p className="font-body text-body-md text-on-surface-variant text-pretty">{service.description}</p>
+                {'inclus' in service && (
+                  <>
+                    <p className="font-label text-label-md text-on-surface">Ce qui est inclus :</p>
+                    <ul className="flex flex-col gap-gutter-xs font-body text-body-md text-on-surface-variant list-disc pl-5">
+                      {service.inclus?.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                    <p className="font-body text-body-md text-on-surface-variant"><span className="font-semibold">Pour : </span>{service.publicVise}</p>
+                    <div className="flex flex-col items-start gap-gutter-sm pt-gutter-sm">
+                      <WhatsAppButton label="Obtenir une maquette gratuite" className="w-full px-gutter-md" />
+                      <a href={`mailto:${BRAND_ASSETS.email}`} className="font-label text-label-md text-secondary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary rounded-sm">Ou par e-mail</a>
+                    </div>
+                  </>
+                )}
               </div>
             </article>
           ))}

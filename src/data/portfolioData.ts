@@ -1,5 +1,20 @@
 export type StackFilter = 'all' | 'django' | 'js';
 export type ProjectStatus = 'production' | 'mvp-dev' | 'pro';
+export type EstablishmentStatus = 'concept' | 'en-ligne';
+
+export interface EstablishmentProject {
+  id: string;
+  name: string;
+  establishmentType: string;
+  commune: string;
+  status: EstablishmentStatus;
+  statusLabel: string;
+  imageUrl: string;
+  imageAlt: string;
+  technologies: string[];
+  demoUrl?: string;
+  testimonial?: { quote: string; author: string };
+}
 
 export interface ProjectItem {
   id: string;
@@ -51,6 +66,30 @@ export const BRAND_ASSETS = {
   logoUrl: '/logo.svg',
   portraitUrl: '/portrait.webp',
 };
+
+export const WHATSAPP_CONTACT = {
+  phone: '243895652891',
+  message:
+    "Bonjour, j'ai vu votre service de création de site web pour établissements. Je voudrais une maquette gratuite pour mon établissement.",
+} as const;
+
+export function getWhatsAppLink(): string {
+  return `https://wa.me/${WHATSAPP_CONTACT.phone}?text=${encodeURIComponent(WHATSAPP_CONTACT.message)}`;
+}
+
+export const ESTABLISHMENT_PROJECTS: EstablishmentProject[] = [
+  {
+    id: 'b-kin-bistro',
+    name: 'B-kin bistro',
+    establishmentType: 'Restaurant africain',
+    commune: 'Kinshasa',
+    status: 'concept',
+    statusLabel: 'Concept / Maquette',
+    imageUrl: '/projects/b-kin-bistro-placeholder.svg',
+    imageAlt: 'Visuel temporaire de la maquette du site B-kin bistro',
+    technologies: ['React', 'Design responsive'],
+  },
+];
 
 export const HERO_METRICS = [
   { label: 'Projets', value: '4', accent: 'neutral' as const },
