@@ -16,7 +16,7 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="max-w-6xl mx-auto px-page-margin pb-section-lg">
+    <section id="contact" className="max-w-6xl mx-auto p-gutter-lg md:p-section-sm">
       <div className="bg-surface-container border border-outline-variant rounded-lg p-gutter-xl md:p-section-sm flex flex-col md:flex-row md:items-center justify-between gap-gutter-xl">
         <div className="flex flex-col gap-gutter-sm max-w-xl">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">

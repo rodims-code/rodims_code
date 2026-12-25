@@ -6,6 +6,7 @@ import { ProjectDetailModal, ResumeModal } from './components/Modals';
 import { Navbar } from './components/Navbar';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ServicesSection } from './components/ServicesSection';
+import { EstablishmentsSection } from './components/EstablishmentsSection';
 import { StackSection } from './components/StackSection';
 import { ThemeMode } from './components/ThemeToggle';
 import { ProjectItem, StackFilter } from './data/portfolioData';
@@ -61,6 +62,8 @@ export default function App() {
         />
 
         <ServicesSection onRequestResume={() => setIsResumeModalOpen(true)} />
+
+        <EstablishmentsSection />
 
         <ContactSection />
       </main>
